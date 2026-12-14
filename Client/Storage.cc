@@ -5,35 +5,35 @@
 
 #include <Shared/Config.hh>
 
-#include <cstring>
 #include <emscripten.h>
 #include <string>
 
-const uint32_t XOR_CYCLE_LENGTH = 7;
+static constexpr uint32_t MAX_LENGTH = 1024;
+static std::array<uint8_t, 2 * MAX_LENGTH> buffer;
+
+static constexpr uint32_t XOR_CYCLE_LENGTH = 7;
 static const std::array<uint8_t, XOR_CYCLE_LENGTH> XOR_CYCLE = {0x43, 0x37, 0x92, 0xa4,
                                                                  0x38, 0xf1, 0x2b};
 
 static void _custom_b16_encode(uint32_t len) {
   for (uint32_t i = len; i > 0; --i) {
-    uint8_t c = StorageProtocol::buffer[i - 1];
-    StorageProtocol::buffer[2 * i - 1] = ((c >> 4) & 15) + 'a';
-    StorageProtocol::buffer[2 * i - 2] = (c & 15) + 'a';
+    uint8_t c = buffer[i - 1];
+    buffer[2 * i - 1] = ((c >> 4) & 15) + 'a';
+    buffer[2 * i - 2] = (c & 15) + 'a';
   }
 }
 
 static void _custom_b16_decode(uint32_t len) {
   for (uint32_t i = 0; i < len; ++i) {
-    uint8_t lower = StorageProtocol::buffer[2 * i] - 'a';
-    uint8_t upper = StorageProtocol::buffer[2 * i + 1] - 'a';
+    uint8_t lower = buffer[2 * i] - 'a';
+    uint8_t upper = buffer[2 * i + 1] - 'a';
     if (lower >= 16 || upper >= 16)
       break;
-    StorageProtocol::buffer[i] = lower | (upper << 4);
+    buffer[i] = lower | (upper << 4);
   }
 }
 
 namespace StorageProtocol {
-std::array<uint8_t, 2 * StorageProtocol::MAX_LENGTH> buffer = {0};
-
 void store(std::string_view name, uint32_t len) {
   _custom_b16_encode(len);
   EM_ASM({
@@ -127,8 +127,8 @@ void Storage::retrieve() {
   Game::seen_petals[PetalID::kBasic] = 1;
   {
     uint32_t len = StorageProtocol::retrieve("mobs", 256);
-    Decoder reader(StorageProtocol::buffer.data());
-    while (reader.at < StorageProtocol::buffer.data() + len) {
+    Decoder reader(buffer.data());
+    while (reader.at < buffer.data() + len) {
       MobID::T mob_id = reader.read<uint8_t>();
       if (mob_id >= MobID::kNumMobs)
         break;
@@ -137,8 +137,8 @@ void Storage::retrieve() {
   }
   {
     uint32_t len = StorageProtocol::retrieve("petals", 256);
-    Decoder reader(StorageProtocol::buffer.data());
-    while (reader.at < StorageProtocol::buffer.data() + len) {
+    Decoder reader(buffer.data());
+    while (reader.at < buffer.data() + len) {
       PetalID::T petal_id = reader.read<uint8_t>();
       if (petal_id >= PetalID::kNumPetals || petal_id == PetalID::kNone)
         break;
@@ -148,7 +148,7 @@ void Storage::retrieve() {
   {
     uint32_t len = StorageProtocol::retrieve("settings", 1);
     if (len > 0) {
-      Decoder reader(StorageProtocol::buffer.data());
+      Decoder reader(buffer.data());
       uint8_t opts = reader.read<uint8_t>();
       Input::movement_helper = Bits::at(opts, 0);
       Input::keyboard_movement = Bits::at(opts, 1);
@@ -158,7 +158,7 @@ void Storage::retrieve() {
     uint32_t len = StorageProtocol::retrieve(
         "nickname", sizeof(uint32_t) * MAX_NAME_LENGTH + 4);
     if (len > 0 && len <= sizeof(uint32_t) * MAX_NAME_LENGTH + 4) {
-      Decoder reader(StorageProtocol::buffer.data());
+      Decoder reader(buffer.data());
       Game::nickname = reader.read<std::string>();
     }
   }
@@ -172,27 +172,27 @@ void Storage::retrieve() {
 
 void Storage::set() {
   if (MutationObserver<Game::seen_petals>::changed()) {
-    Encoder writer(StorageProtocol::buffer.data());
+    Encoder writer(buffer.data());
     for (PetalID::T id = PetalID::kBasic; id < PetalID::kNumPetals; ++id)
       if (Game::seen_petals[id])
         writer.write<PetalID::T>(id);
     StorageProtocol::store("petals", writer.at - writer.base);
   }
   if (MutationObserver<Game::seen_mobs>::changed()) {
-    Encoder writer(StorageProtocol::buffer.data());
+    Encoder writer(buffer.data());
     for (MobID::T id = 0; id < MobID::kNumMobs; ++id)
       if (Game::seen_mobs[id])
         writer.write<MobID::T>(id);
     StorageProtocol::store("mobs", writer.at - writer.base);
   }
   if (MutationObserver<Game::nickname>::changed()) {
-    Encoder writer(StorageProtocol::buffer.data());
+    Encoder writer(buffer.data());
     writer.write<std::string>(Game::nickname);
     StorageProtocol::store("nickname", writer.at - writer.base);
   }
   if (MutationObserver<Input::movement_helper>::changed() | 
       MutationObserver<Input::keyboard_movement>::changed()) {
-    Encoder writer(StorageProtocol::buffer.data());
+    Encoder writer(buffer.data());
     writer.write<uint8_t>(Input::movement_helper |
                           (Input::keyboard_movement << 1));
     StorageProtocol::store("settings", writer.at - writer.base);

@@ -13,7 +13,7 @@ EntityID find_nearest_enemy(Simulation& simulation, const Entity& entity,
   float min_dist = radius;
   simulation.spatial_hash.query(
       entity.get_x(), entity.get_y(), radius, radius,
-      [&](Simulation& sim, Entity& ent) {
+      [&entity, &min_dist, &ret](Simulation& sim, Entity& ent) {
         if (!sim.ent_alive(ent.id))
           return;
         if (ent.get_team() == entity.get_team())
@@ -47,7 +47,7 @@ EntityID find_nearest(Simulation& simulation, const Entity& entity,
   float min_dist = radius;
   simulation.spatial_hash.query(
       entity.get_x(), entity.get_y(), radius, radius,
-      [&](Simulation& sim, Entity& ent) {
+      [&entity, &min_dist, &ret, filter=std::move(filter)](Simulation& sim, Entity& ent) {
         if (!sim.ent_alive(ent.id))
           return;
         if (ent.immunity_ticks > 0)

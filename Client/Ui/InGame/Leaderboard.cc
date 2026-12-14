@@ -14,7 +14,7 @@ static constexpr float LEADERBOARD_WIDTH = 180;
 LeaderboardSlot::LeaderboardSlot(uint8_t p)
     : Element(LEADERBOARD_WIDTH, 18), pos(p) {
   ratio.set(1);
-  style.animate = [&](Element&, Renderer&) {
+  style.animate = [this](Element&, Renderer&) {
     if (pos >= Game::simulation.arena_info.get_player_count())
       return;
     float r = 1;

@@ -10,7 +10,7 @@ uint8_t no_show() { return 0; }
 uint8_t do_show() { return 1; }
 
 Choose::Choose(std::unique_ptr<Element> l, std::unique_ptr<Element> r,
-               const std::function<uint8_t(void)>& c, Style s)
+               std::function<uint8_t(void)> c, Style s)
     : Container(make_children(std::move(l), std::move(r)), 0, 0, s),
       chooser(std::move(c)), choose_showing(c()) {
   children[0]->showed = 1;

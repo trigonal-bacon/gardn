@@ -111,7 +111,7 @@ UiLoadoutPetal::UiLoadoutPetal(uint8_t pos)
     : Element(60, 60), static_pos(pos), no_change_ticks(0),
       petal_id(PetalID::kNone), last_id(PetalID::kNone) {
   reload = 1;
-  style.should_render = [&]() {
+  style.should_render = [this]() {
     if (!Game::alive())
       return false;
     // coincidentally also works for trashing
@@ -145,7 +145,7 @@ UiLoadoutPetal::UiLoadoutPetal(uint8_t pos)
       return false;
     return true;
   };
-  style.animate = [&](Element& elt, Renderer& ctx) {
+  style.animate = [this](Element& elt, Renderer& ctx) {
     float lerp_amt = Ui::lerp_amount * 0.8;
     reload.step(lerp_amt);
     if (curr_pos != 2 * MAX_SLOT_COUNT)

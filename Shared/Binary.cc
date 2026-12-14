@@ -79,9 +79,9 @@ template <> void Writer::Encoder<double>::write(Writer& w, const double& v) {
 
 template <>
 void Writer::Encoder<EntityID>::write(Writer& w, const EntityID& id) {
-  w.write<EntityID::id_type>(id.id);
-  if (id.id)
-    w.write<EntityID::hash_type>(id.hash);
+  w.write<EntityID::hash_type>(id.hash);
+  if (id.hash)
+    w.write<EntityID::id_type>(id.id);
 }
 
 template <>
@@ -150,8 +150,8 @@ template <> double Reader::Decoder<double>::read(Reader& r) {
 }
 
 template <> EntityID Reader::Decoder<EntityID>::read(Reader& r) {
-  EntityID::id_type id = r.read<EntityID::id_type>();
-  EntityID::hash_type hash = id ? r.read<EntityID::hash_type>() : 0;
+  EntityID::hash_type hash = r.read<EntityID::hash_type>();
+  EntityID::id_type id = hash ? r.read<EntityID::id_type>() : 0;
   return EntityID(id, hash);
 }
 

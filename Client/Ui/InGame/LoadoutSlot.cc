@@ -15,7 +15,7 @@ UiLoadoutSlot::UiLoadoutSlot(uint8_t pos)
     width = height = 50;
   style.line_width = width / 12;
   style.round_radius = width / 20;
-  style.should_render = [=]() {
+  style.should_render = [pos]() {
     if (pos >= MAX_SLOT_COUNT || pos < Game::loadout_count)
       return true;
     return false;
@@ -44,7 +44,7 @@ void UiLoadoutSlot::on_render(Renderer& ctx) {
 UiDeleteSlot::UiDeleteSlot() : UiLoadoutSlot(2 * MAX_SLOT_COUNT) {
   style.fill = 0xffcf8888;
   delete_text_opacity.set(0);
-  style.animate = [&](Element&, Renderer&) {
+  style.animate = [this](Element&, Renderer&) {
     delete_text_opacity.set(Ui::UiLoadout::num_petals_selected != 0 ||
                             Ui::UiLoadout::selected_with_keys !=
                                 MAX_SLOT_COUNT);

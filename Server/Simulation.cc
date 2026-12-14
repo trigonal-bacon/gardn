@@ -15,7 +15,7 @@
 
 static void calculate_leaderboard(Simulation& sim) {
   std::vector<std::reference_wrapper<Entity>> players;
-  sim.for_each<kCamera>([&](Simulation& sim, Entity& ent) {
+  sim.for_each<kCamera>([&players](Simulation& sim, Entity& ent) {
     if (sim.ent_alive(ent.get_player()))
       players.push_back(sim.get_ent(ent.get_player()));
   });
@@ -129,7 +129,7 @@ void Simulation::spawn_random_mob(float x, float y) {
   for (const SpawnChance& s : zone.spawns) {
     sum -= s.chance;
     if (sum <= 0) {
-      Entity& ent = alloc_mob(*this, s.id, x, y, NULL_ENTITY, [=, this](Entity& mob) {
+      Entity& ent = alloc_mob(*this, s.id, x, y, NULL_ENTITY, [this, zone_id](Entity& mob) {
         mob.zone = zone_id;
         mob.immunity_ticks = TPS;
         Bits::set(mob.flags, EntityFlags::kSpawnedFromZone);
@@ -146,7 +146,7 @@ bool Simulation::find_spawn_location(float d, Vector& vref) {
   for (uint32_t i = 0; i < 10; ++i) {
     vref.set(frand() * ARENA_WIDTH, frand() * ARENA_HEIGHT);
     bool valid = true;
-    for_each<kFlower>([&](Simulation&, Entity& ent) {
+    for_each<kFlower>([d, vref, &valid](Simulation&, Entity& ent) {
       if (ent.has_component<kMob>())
         return;
       if (!valid)

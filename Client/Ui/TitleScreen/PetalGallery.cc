@@ -9,7 +9,6 @@
 #include <Client/StaticData.hh>
 
 #include <algorithm>
-#include <cstring>
 
 using namespace Ui;
 

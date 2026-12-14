@@ -9,7 +9,6 @@
 #include <Client/StaticData.hh>
 
 #include <algorithm>
-#include <cstring>
 
 using namespace Ui;
 
@@ -57,7 +56,7 @@ static std::unique_ptr<Element> make_mob_drops(MobID::T id) {
   for (uint32_t i = 0; i < data.drops.size(); ++i)
     order.push_back(i);
 
-  std::sort(order.begin(), order.end(), [&](uint8_t a, uint8_t b) {
+  std::sort(order.begin(), order.end(), [&drop_chances](uint8_t a, uint8_t b) {
     return drop_chances[a] > drop_chances[b];
   });
 
@@ -141,7 +140,7 @@ static std::unique_ptr<Element> make_mob_card(MobID::T id) {
                            .round_radius = 6,
                            .v_justify = Style::Top,
                            .no_animation = 1}),
-      std::move(elt), [=]() { return Game::seen_mobs[id]; });
+      std::move(elt), [id]() { return Game::seen_mobs[id]; });
   chooser->style.v_justify = Style::Top;
   chooser->style.no_animation = 1;
   return chooser;

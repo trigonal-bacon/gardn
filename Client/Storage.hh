@@ -5,8 +5,6 @@
 #include <string_view>
 
 namespace StorageProtocol {
-constexpr uint32_t MAX_LENGTH = 1024;
-extern std::array<uint8_t, 2 * MAX_LENGTH> buffer;
 void store(std::string_view, uint32_t);
 uint32_t retrieve(std::string_view, uint32_t);
 

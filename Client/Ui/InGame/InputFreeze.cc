@@ -33,7 +33,7 @@ InputFreeze::InputFreeze()
           0, 0, Style{}) {
   width = render_width = children[0]->width;
   height = render_height = children[0]->height;
-  style.animate = [&](Element& elt, Renderer& ctx) {
+  style.animate = [this](Element& elt, Renderer& ctx) {
     if (!Game::alive())
       Input::freeze_input = 0;
     if (auto p = parent.get(); p) {

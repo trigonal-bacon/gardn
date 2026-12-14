@@ -235,7 +235,7 @@ void tick_player_behavior(Simulation& sim, Entity& player) {
             uint8_t spawn_id = petal_data.attributes.spawns;
             Entity& mob = alloc_mob(
                 sim, spawn_id, petal.get_x(), petal.get_y(), petal.get_team(),
-                [&](Entity& mob) {
+                [&player](Entity& mob) {
                   mob.set_owner(player.id);
                   mob.set_color(player.get_color());
                   mob.base_entity = player.id;

@@ -38,7 +38,7 @@ void tick_camera_behavior(Simulation& sim, Entity& ent) {
     ent.set_player(NULL_ENTITY);
     ent.set_fov(BASE_FOV * 0.9);
     if (sim.ent_exists(ent.last_damaged_by)) {
-      Entity& spectating = sim.get_ent(ent.last_damaged_by);
+      const Entity& spectating = sim.get_ent(ent.last_damaged_by);
       ent.set_camera_x(spectating.get_x());
       ent.set_camera_y(spectating.get_y());
     }

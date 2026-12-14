@@ -5,8 +5,7 @@
 #include <Shared/StaticData.hh>
 
 namespace Particle {
-class TitleParticleEntity {
-public:
+struct TitleParticleEntity {
   float x;
   float y;
   float x_velocity;
@@ -16,8 +15,7 @@ public:
   PetalID::T id;
 };
 
-class GameParticleEntity {
-public:
+struct GameParticleEntity {
   float x;
   float y;
   float x_velocity;

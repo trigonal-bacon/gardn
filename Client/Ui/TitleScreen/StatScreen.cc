@@ -15,7 +15,7 @@ using namespace Ui;
 StatPetalSlot::StatPetalSlot(uint8_t p)
     : Element(60, 60, {.no_animation = 1}), pos(p) {
   // style.v_justify = Style::Bottom;
-  style.should_render = [=]() {
+  style.should_render = [p]() {
     return p < Game::loadout_count + MAX_SLOT_COUNT &&
            Game::cached_loadout[p] != PetalID::kNone;
   };
@@ -51,7 +51,7 @@ void StatPetalSlot::on_event(uint8_t event) {
 
 TitlePetalSlot::TitlePetalSlot(uint8_t p) : Element(50, 50, {}), pos(p) {
   style.v_justify = Style::Bottom;
-  style.should_render = [=]() {
+  style.should_render = [p]() {
     if (!Game::simulation.ent_exists(Game::camera_id))
       return false;
     const Entity& camera = Game::simulation.get_ent(Game::camera_id);

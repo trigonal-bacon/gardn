@@ -141,7 +141,8 @@ void inflict_lightning(Simulation& sim, const EntityID atk_id,
   std::vector<EntityID> hit_entities = {def_id};
   EntityID last = def_id;
   for (uint32_t i = 0; i < bounces - 1; ++i) {
-    EntityID target = find_nearest(sim, sim.get_ent(last), LIGHTNING_BOUNCE_RADIUS, [&](const Entity& ent) {
+    EntityID target = find_nearest(sim, sim.get_ent(last), LIGHTNING_BOUNCE_RADIUS, 
+    [&sim, &attacker, &hit_entities](const Entity& ent) {
       if (!sim.ent_alive(ent.id))
         return false;
       if (!ent.has_component<kHealth>())
@@ -158,7 +159,7 @@ void inflict_lightning(Simulation& sim, const EntityID atk_id,
     last = target;
   }
   last = NULL_ENTITY;
-  auto create_lightning_anim = [&](float x, float y) {
+  auto create_lightning_anim = [&sim, &last](float x, float y) {
     Entity& anim = sim.alloc_ent();
     anim.add_component<kPhysics>();
     anim.set_radius(3.5);

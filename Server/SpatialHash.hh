@@ -3,6 +3,7 @@
 #include <Shared/Entity.hh>
 #include <Shared/StaticData.hh>
 
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <vector>
@@ -10,13 +11,13 @@
 class Simulation;
 class Entity;
 
-static constexpr uint32_t GRID_SIZE = 100 * 2;
-static constexpr uint32_t MAX_GRID_X = div_round_up(ARENA_WIDTH, GRID_SIZE);
-static constexpr uint32_t MAX_GRID_Y = div_round_up(ARENA_HEIGHT, GRID_SIZE);
+inline constexpr uint32_t GRID_SIZE = 100 * 2;
+inline constexpr uint32_t MAX_GRID_X = div_round_up(ARENA_WIDTH, GRID_SIZE);
+inline constexpr uint32_t MAX_GRID_Y = div_round_up(ARENA_HEIGHT, GRID_SIZE);
 
 class SpatialHash {
   Simulation& simulation;
-  std::vector<EntityID> cells[MAX_GRID_X][MAX_GRID_Y];
+  std::array<std::array<std::vector<EntityID>, MAX_GRID_Y>, MAX_GRID_X> cells;
   uint32_t width;
   uint32_t height;
 

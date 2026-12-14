@@ -54,7 +54,7 @@ static std::unique_ptr<Element> make_petal_stat_container(PetalID::T id) {
         stats.push_back(el<HContainer>(
             make_children(el<StaticText>(12, "Damage:", Style{.fill = 0xffff7777}),
                         el<DynamicText>(12,
-                                        [&]() {
+                                        [&petal_data]() {
                                             return format_number(
                                                 petal_data.damage *
                                                 get_damage_factor());
@@ -202,7 +202,7 @@ static void make_petal_tooltip(PetalID::T id) {
                   Style{.fill = 0xffffffff, .h_justify = Style::Left}),
               el<DynamicText>(
                   16,
-                  [=]() {
+                  [id]() {
                     float reload = PETAL_DATA[id].reload * get_reload_factor();
                     std::string rld_str =
                         reload == 0 ? ""

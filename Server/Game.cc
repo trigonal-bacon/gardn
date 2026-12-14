@@ -30,7 +30,7 @@ static void _update_client(Simulation& sim, Client* client) {
   sim.spatial_hash.query(
       camera.get_camera_x(), camera.get_camera_y(), 960 / camera.get_fov() + 50,
       540 / camera.get_fov() + 50,
-      [&](Simulation& sim, Entity& ent) { 
+      [&in_view](Simulation& sim, Entity& ent) { 
         if (in_view.find(ent.id) != in_view.end()) return;
         in_view.insert(ent.id); 
         std::reference_wrapper<Entity> curr(ent);
